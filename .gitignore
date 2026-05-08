@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/raw/
+data/cache/
+.DS_Store
+*.log
+.svelte-kit/
+build/
+.vercel/
+
+# external reference repos cloned for inspiration; not part of Art Atlas
+aztec-gods/
+wrestling/
+.claude/

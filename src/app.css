@@ -1,0 +1,76 @@
+:root {
+  --bg: #faf8f3;
+  --bg-elevated: #ffffff;
+  --fg: #1a1a1a;
+  --fg-muted: #5a5a5a;
+  --fg-faint: #9a9a9a;
+  --accent: #b8472a;
+  --accent-soft: #e8d4ca;
+  --line: #e2dcd0;
+  --line-strong: #b8b0a0;
+  --highlight: #1a1a1a;
+  --inactive: 0.18;
+  --transition: 200ms ease;
+  --radius: 4px;
+  --pad: 1rem;
+  --font-display: "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  height: 100%;
+}
+
+#svelte, body > div {
+  height: 100%;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+  color: var(--fg);
+  transition: background var(--transition), border-color var(--transition);
+}
+button:hover { background: var(--bg-elevated); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.active {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration: underline; }
+
+.chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  border: 1px solid var(--line);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  margin-right: 0.4rem;
+  margin-bottom: 0.4rem;
+}
