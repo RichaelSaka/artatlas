@@ -8,7 +8,11 @@
   <p class="lede">
     A study of node-link visualizations across 500 artworks from the Harvard Art Museums.
   </p>
-  <a class="cta" href="/explore">Enter the Atlas →</a>
+  <a class="cta primary" href="/explore">Enter the Atlas →</a>
+  <p class="ctas-hint">
+    Pan, zoom, filter, click any node. Switch to <strong>Timeline view</strong> to see the same 500 works arranged on a banded year axis,
+    or pick a thread to read a guided walk along one connection type.
+  </p>
 </main>
 
 <style>
@@ -34,11 +38,21 @@
   .cta {
     display: inline-block;
     padding: 0.7rem 1.2rem;
-    background: var(--fg);
-    color: var(--bg);
     border-radius: var(--radius);
     font-size: 0.95rem;
     text-decoration: none;
+    border: 1px solid var(--fg);
+    margin-bottom: 1.5rem;
   }
-  .cta:hover { background: var(--accent); }
+  .cta.primary {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .cta.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .ctas-hint {
+    font-size: 0.85rem;
+    color: var(--fg-faint);
+    line-height: 1.6;
+    max-width: 30rem;
+  }
 </style>

@@ -345,14 +345,20 @@ async function main() {
   const simNodes = nodes.map((n) => ({ id: n.id }));
   const simLinks = edges.map((e) => ({ source: e.source, target: e.target, weight: e.weight }));
 
+  // Layout tuning rationale:
+  //   - charge -260: dense clusters were still pinned to the collide floor at -180,
+  //     so pushing repulsion further breaks that floor for ~half the nodes.
+  //   - collide 22 (was 14): visual node radius (14) + 8px padding so tiles don't kiss.
+  //   - 700 ticks (was 400): enough iterations for the stronger forces to settle.
+  // forceLink left untouched per the brief; revisit if links look stretched.
   const sim = forceSimulation(simNodes)
     .force("link", forceLink(simLinks).id((d) => d.id).distance(60).strength((l) => Math.min(1, l.weight / 8)))
-    .force("charge", forceManyBody().strength(-40))
+    .force("charge", forceManyBody().strength(-260))
     .force("center", forceCenter(0, 0))
-    .force("collide", forceCollide(14))
+    .force("collide", forceCollide(22))
     .stop();
 
-  const TICKS = 400;
+  const TICKS = 700;
   for (let i = 0; i < TICKS; i++) sim.tick();
 
   const xy = new Map(simNodes.map((s) => [s.id, { x: s.x, y: s.y }]));

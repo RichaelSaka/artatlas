@@ -1,9 +1,19 @@
 <script>
-  // Multi-relational filter toggles. Click a chip to remove that dimension
-  // from the visible-edges set; click "All" to reset.
+  // Connection-type filter chips. Same interactive behavior in both
+  // Explore and Timeline modes: click a chip to toggle that dimension
+  // out of the visible-edges set; "All" resets. Atlas.svelte's edge
+  // rendering reads activeDimensions in both modes, so toggling here
+  // affects which arc colors render in Timeline as well.
   import { getAtlasContext } from "$lib/state.js";
 
-  const { dimensions, dimensionLabels, dimensionColors, activeDimensions, toggleDimension, resetDimensions } = getAtlasContext();
+  const {
+    dimensions,
+    dimensionLabels,
+    dimensionColors,
+    activeDimensions,
+    toggleDimension,
+    resetDimensions,
+  } = getAtlasContext();
 </script>
 
 <fieldset class="chips">
@@ -13,7 +23,7 @@
     class:active={$activeDimensions.size === dimensions.length}
     on:click={resetDimensions}
   >All</button>
-  {#each dimensions as dim}
+  {#each dimensions as dim (dim)}
     {@const on = $activeDimensions.has(dim)}
     <button
       type="button"

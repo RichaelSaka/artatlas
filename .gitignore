@@ -11,4 +11,5 @@ build/
 # external reference repos cloned for inspiration; not part of Art Atlas
 aztec-gods/
 wrestling/
+retraining/
 .claude/

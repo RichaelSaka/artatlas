@@ -3,8 +3,14 @@
 // (interaction) and click (selection), plus active-dimension filter set.
 // Components read these via getContext("atlas-state").
 
-import { writable } from "svelte/store";
+import { writable, get } from "svelte/store";
 import { setContext as _setContext, getContext as _getContext } from "svelte";
+// Note: we deliberately do NOT import from $lib/threads.js here. threads.js
+// imports DIMENSION_LABELS / DIMENSION_COLORS from this file, and a circular
+// import would leave threads.js's top-level THREADS array filled with
+// undefined values at module-eval time. Chain construction lives in
+// threads.js; the page calls buildChain() and passes the result to
+// startStory(threadId, chain) below.
 
 const KEY = "atlas-state";
 
@@ -59,6 +65,66 @@ export function createAtlasState() {
   const dimensionLabels = DIMENSION_LABELS;
   const dimensionColors = DIMENSION_COLORS;
 
+  // View mode toggle inside /explore: 'explore' (force-directed cloud, the
+  // default) vs 'timeline' (banded year axis with arc edges). Same nodes,
+  // different layout — Atlas.svelte tweens positions when this changes.
+  const viewMode = writable("explore");
+
+  // Story mode: when storyThread is non-null, the atlas dims everything
+  // except the chain, draws the thread-colored backbone, and the camera
+  // tracks the current step. selection is auto-driven so the detail
+  // panel body shows the current step's metadata.
+  const storyThread = writable(null);     // thread id or null
+  const storyChain = writable([]);        // resolved node objects
+  const storyStep = writable(0);
+  const storyPlaying = writable(false);
+
+  function startStory(threadId, chain) {
+    if (!chain || !chain.length) return false;
+    storyThread.set(threadId);
+    storyChain.set(chain);
+    storyStep.set(0);
+    storyPlaying.set(false);
+    selection.set(chain[0].id);
+    return true;
+  }
+
+  function exitStory() {
+    storyThread.set(null);
+    storyChain.set([]);
+    storyStep.set(0);
+    storyPlaying.set(false);
+    selection.clear();
+  }
+
+  function setStoryStep(i) {
+    const chain = get(storyChain);
+    if (!chain.length) return;
+    const next = Math.max(0, Math.min(chain.length - 1, i));
+    storyStep.set(next);
+    selection.set(chain[next].id);
+  }
+
+  function nextStep() {
+    const chain = get(storyChain);
+    const cur = get(storyStep);
+    if (cur >= chain.length - 1) {
+      storyPlaying.set(false); // hit the end; auto-pause
+      return;
+    }
+    setStoryStep(cur + 1);
+  }
+
+  function prevStep() {
+    const cur = get(storyStep);
+    if (cur <= 0) return;
+    setStoryStep(cur - 1);
+  }
+
+  function togglePlay() {
+    storyPlaying.update((v) => !v);
+  }
+
   return {
     interaction,
     selection,
@@ -77,6 +143,20 @@ export function createAtlasState() {
     },
     resetDimensions: () => activeDimensions.set(new Set(ALL_DIMENSIONS)),
     togglePanel: () => panelOpen.update((v) => !v),
+
+    viewMode,
+    setViewMode: (m) => viewMode.set(m),
+
+    storyThread,
+    storyChain,
+    storyStep,
+    storyPlaying,
+    startStory,
+    exitStory,
+    setStoryStep,
+    nextStep,
+    prevStep,
+    togglePlay,
   };
 }
 
