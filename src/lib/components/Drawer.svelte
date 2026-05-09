@@ -182,7 +182,6 @@
       {#if !thread}
         <header class="head">
           <span class="eyebrow">Detail</span>
-          <button class="hide" on:click={() => selection.clear()} aria-label="Clear selection">Hide</button>
         </header>
       {/if}
 

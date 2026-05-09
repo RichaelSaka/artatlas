@@ -24,17 +24,38 @@ const FIELDS = [
 ].join(",");
 
 // Hand-curated cultures spanning continents + traditions. The goal is
-// breadth, not balance — we aim for ~45 items per culture and let the
-// final cap (TARGET) trim down. If a culture under-delivers we still
-// keep what we get rather than backfill from the larger ones.
+// breadth, not balance — we aim for ~45 items per culture by default,
+// with explicit per-culture overrides in KEEP_OVERRIDES for cases where
+// we want a smaller share (e.g. trimming over-represented European
+// cultures to make room for added African coverage).
 const CULTURES = [
   "American", "British", "French", "Italian", "German",
   "Dutch", "Spanish", "Japanese", "Chinese", "Korean",
   "Egyptian", "Greek", "Roman", "Indian", "Mexican",
+  // African additions. The original spec (Yoruba/Akan/Ethiopian) doesn't
+  // pan out — HAM has those traditions in scarce supply and most lack
+  // free-use imagery. The actual African cultures with usable data:
+  "Coptic",         // Christian Egypt — ~72 usable
+  "South African",  // ~7 usable
+  "Nigerian",       // ~2 usable
 ];
 
+// Per-culture cap overrides (how many to keep after stratifying).
+// Used to trim over-represented cultures rather than letting all
+// cultures compete for the same default 45-item slot.
+const KEEP_OVERRIDES = {
+  British: 15,
+  French: 15,
+  Coptic: 30, // limit so it doesn't dwarf the existing North-African Egyptian cluster
+};
+
+// HAM sometimes returns sub-cultures we don't want (e.g. "South Italian"
+// shows up when fetching Italian; orphan-small clusters add visual noise
+// without semantic distinctness). These are dropped at usability check.
+const CULTURES_EXCLUDE = new Set(["South Italian"]);
+
 const PER_CULTURE_FETCH = 200;   // fetch this many candidates per culture
-const PER_CULTURE_KEEP = 45;     // then keep this many after stratifying
+const PER_CULTURE_KEEP = 45;     // default keep cap (overridden by KEEP_OVERRIDES)
 const TARGET = 500;              // final cap across all cultures
 const RAW_OUT = "data/raw/objects.json";
 const REJECT_OUT = "data/raw/rejected.json";
@@ -66,6 +87,10 @@ function isUsable(o) {
   if (typeof o.datebegin !== "number" || o.datebegin === 0) return "no-datebegin";
   if (!o.title) return "no-title";
   if (!o.medium) return "no-medium";
+  // Drop sub-cultures we explicitly exclude (e.g. South Italian).
+  // Culture in HAM may carry trailing "?" or comma-separated alts.
+  const primary = o.culture.split(",")[0].trim().replace(/\?+$/, "");
+  if (CULTURES_EXCLUDE.has(primary)) return "culture-excluded";
   return null;
 }
 
@@ -122,7 +147,8 @@ async function main() {
       if (seen.has(o.objectid)) continue;
       usable.push(o);
     }
-    const kept = stratify(usable, PER_CULTURE_KEEP);
+    const cap = KEEP_OVERRIDES[culture] ?? PER_CULTURE_KEEP;
+    const kept = stratify(usable, cap);
     for (const k of kept) seen.add(k.objectid);
     all.push(...kept);
     stats[culture] = { fetched: raw.length, usable: usable.length, kept: kept.length };

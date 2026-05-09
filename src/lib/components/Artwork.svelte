@@ -1,15 +1,14 @@
 <script>
   // Single node tile — renders a thumbnail at the node's projected position.
-  // Pure visual; the Voronoi overlay above handles interaction.
+  // Pure visual; the Voronoi overlay above handles interaction. Only used
+  // in Explore and Timeline modes; in Map mode the parent hides this layer
+  // entirely and Mapbox's native circle layer renders the nodes instead.
   export let node;
   export let size = 28;
   export let opacity = 1;
   export let highlighted = false;
   export let selected = false;
 
-  // Track image-load failures so we can swap the browser's broken-image
-  // icon for a styled placeholder. Without this, a failed thumb renders
-  // as a tiny multicolored "?" icon that reads as "greyed out / broken".
   let broken = false;
 </script>
 
@@ -18,6 +17,9 @@
   class:highlighted
   class:selected
   class:broken
+  on:click
+  on:mouseenter
+  on:mouseleave
   style="left: {node.px}px; top: {node.py}px; width: {size}px; height: {size}px; opacity: {opacity};"
 >
   {#if !broken}

@@ -1,9 +1,9 @@
-Edge candidates by weight (out of 87568 pairs):
-  weight  1:   62972  ██████████████████████████████████████████████████
-  weight  2:   16819  █████████████
-  weight  3:    5333  ████
-  weight  4:    1571  █
-  weight  5:     630  █
-  weight  6:     201  
-  weight  7:      41  
+Edge candidates by weight (out of 85335 pairs):
+  weight  1:   63072  ██████████████████████████████████████████████████
+  weight  2:   15566  ████████████
+  weight  3:    4461  ████
+  weight  4:    1491  █
+  weight  5:     488  
+  weight  6:     209  
+  weight  7:      47  
   weight  8:       1  

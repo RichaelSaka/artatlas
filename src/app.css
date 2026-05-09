@@ -1,3 +1,41 @@
+/* Fonts hosted by The Pudding (Commercial Type license).
+   Same setup used by aztec-gods. */
+@font-face {
+  font-family: "National 2 Web";
+  src: url("https://pudding.cool/assets/fonts/national/National2Web-Regular.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "National 2 Web";
+  src: url("https://pudding.cool/assets/fonts/national/National2Web-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tiempos Text Web";
+  src: url("https://pudding.cool/assets/fonts/tiempos/TiemposTextWeb-Regular.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tiempos Text Web";
+  src: url("https://pudding.cool/assets/fonts/tiempos/TiemposTextWeb-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tiempos Headline Web";
+  src: url("https://pudding.cool/assets/fonts/tiempos/TiemposHeadlineWeb-Regular.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #faf8f3;
   --bg-elevated: #ffffff;
@@ -13,8 +51,9 @@
   --transition: 200ms ease;
   --radius: 4px;
   --pad: 1rem;
-  --font-display: "Iowan Old Style", "Palatino", Georgia, serif;
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Tiempos Headline Web", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-serif: "Tiempos Text Web", Georgia, Times, serif;
+  --font-ui: "National 2 Web", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

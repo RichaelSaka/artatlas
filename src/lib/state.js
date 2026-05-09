@@ -56,11 +56,46 @@ function createHighlight() {
   };
 }
 
+// Browser-only persistence helpers. Guarded so SSR / build-time evaluation
+// doesn't blow up referencing window.localStorage.
+const _isBrowser = typeof window !== "undefined";
+function _loadInt(key, fallback) {
+  if (!_isBrowser) return fallback;
+  const v = parseInt(window.localStorage.getItem(key), 10);
+  return Number.isFinite(v) ? v : fallback;
+}
+function _loadBool(key, fallback) {
+  if (!_isBrowser) return fallback;
+  const v = window.localStorage.getItem(key);
+  return v == null ? fallback : v === "true";
+}
+function _persist(key, store) {
+  if (!_isBrowser) return;
+  store.subscribe((v) => window.localStorage.setItem(key, String(v)));
+}
+
+// Panel size bounds. min keeps content readable; max keeps the canvas usable.
+export const LEFT_PANEL = { min: 220, max: 480, default: 280 };
+export const RIGHT_PANEL = { min: 300, max: 600, default: 420 };
+export const PANEL_RAIL_PX = 36;
+
 export function createAtlasState() {
   const interaction = createHighlight(); // hovered node id
   const selection = createHighlight();   // clicked node id (drives detail panel)
   const activeDimensions = writable(new Set(ALL_DIMENSIONS));
-  const panelOpen = writable(true);      // detail-panel collapse state
+
+  // Right detail panel: open/closed + width when open. Both persist to LS.
+  const panelOpen = writable(_loadBool("artatlas:rightOpen", true));
+  const rightPanelWidth = writable(_loadInt("artatlas:rightWidth", RIGHT_PANEL.default));
+
+  // Left filter/view sidebar: same pattern as right.
+  const leftPanelOpen = writable(_loadBool("artatlas:leftOpen", true));
+  const leftPanelWidth = writable(_loadInt("artatlas:leftWidth", LEFT_PANEL.default));
+
+  _persist("artatlas:rightOpen", panelOpen);
+  _persist("artatlas:rightWidth", rightPanelWidth);
+  _persist("artatlas:leftOpen", leftPanelOpen);
+  _persist("artatlas:leftWidth", leftPanelWidth);
   const dimensions = ALL_DIMENSIONS;
   const dimensionLabels = DIMENSION_LABELS;
   const dimensionColors = DIMENSION_COLORS;
@@ -146,6 +181,15 @@ export function createAtlasState() {
 
     viewMode,
     setViewMode: (m) => viewMode.set(m),
+
+    leftPanelOpen,
+    leftPanelWidth,
+    rightPanelWidth,
+    toggleLeftPanel: () => leftPanelOpen.update((v) => !v),
+    setLeftPanelWidth: (w) =>
+      leftPanelWidth.set(Math.max(LEFT_PANEL.min, Math.min(LEFT_PANEL.max, w))),
+    setRightPanelWidth: (w) =>
+      rightPanelWidth.set(Math.max(RIGHT_PANEL.min, Math.min(RIGHT_PANEL.max, w))),
 
     storyThread,
     storyChain,
